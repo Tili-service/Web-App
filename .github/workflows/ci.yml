@@ -57,7 +57,7 @@ jobs:
   build-push:
     needs: build
     runs-on: ubuntu-latest
-    # if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     permissions:
       contents: read
       packages: write
@@ -81,6 +81,7 @@ jobs:
           context: .
           push: true
           tags: |
+            ghcr.io/tili-service/web-app:latest
             ghcr.io/tili-service/web-app:${{ github.sha }}
           secrets: |
             GIT_AUTH_TOKEN=${{ secrets.GIT_AUTH_TOKEN }}
