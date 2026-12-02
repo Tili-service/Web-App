@@ -57,7 +57,7 @@ export async function resetPasswordSendLink(data: {email: string}) {
         {
             method: "POST",
             body: { email: normalizedEmail },
-            errorMessage: "Échec lors de l'envoie de l'email",
+            errorMessage: "Échec lors de l'envoi de l'email",
         }
     );
     return { success: true };
