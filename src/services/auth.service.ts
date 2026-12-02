@@ -48,3 +48,39 @@ export async function loginWithPin(storeId: string, pin: string) {
     await setProfileCookie(storeId, data.token);
     return true;
 }
+
+export async function resetPasswordSendLink(data: {email: string}) {
+    const normalizedEmail = data.email.trim().toLowerCase();
+
+    await apiFetch<void>(
+        "/account/forgot-password",
+        {
+            method: "POST",
+            body: { email: normalizedEmail },
+            errorMessage: "Échec lors de l'envoie de l'email",
+        }
+    );
+    return { success: true };
+}
+
+export async function checkPasswordResetToken(data: {token: string}) {
+    await apiFetch<{message ?: string}>(
+        "/account/token-password-check",
+        {
+            method: "POST",
+            body: data,
+            errorMessage: "Échec de la vérification de token",
+        }
+    );
+}
+
+export async function changePasswordWithToken(data: {token: string, password: string}) {
+    await apiFetch<{message ?: string}>(
+        "/account/reset-forgot-password",
+        {
+            method: "POST",
+            body: data,
+            errorMessage: "Échec de la modification du mot de passe",
+        }
+    );
+}
