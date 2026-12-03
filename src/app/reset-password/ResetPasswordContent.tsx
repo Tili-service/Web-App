@@ -39,7 +39,7 @@ export default function ResetPasswordContent() {
                 }
             } catch {
                 if (!cancelled) {
-                    router.replace("/");
+                    router.replace("/forgot-password");
                     toast.info("Token invalide ou expiré")
                 }
             }

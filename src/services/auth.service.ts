@@ -50,13 +50,13 @@ export async function loginWithPin(storeId: string, pin: string) {
 }
 
 export async function resetPasswordSendLink(data: {email: string}) {
-    const normalizedEmail = data.email.trim().toLowerCase();
+    const trimedEmail = data.email.trim();
 
     await apiFetch<void>(
         "/account/forgot-password",
         {
             method: "POST",
-            body: { email: normalizedEmail },
+            body: { email: trimedEmail },
             errorMessage: "Échec lors de l'envoi de l'email",
         }
     );
