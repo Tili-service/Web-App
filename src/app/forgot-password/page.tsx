@@ -1,20 +1,31 @@
 "use client";
 
+import { useState } from 'react';
 import Image from 'next/image';
 import { Mail, ArrowLeft, Sparkles, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { resetPasswordSendLink } from '@/services/auth.service'
 import { toast } from "sonner";
 import { motion } from 'framer-motion';
 
 export default function ForgotPasswordPage() {
-    // Pas encore d'endpoint backend de réinitialisation par email — on ne simule pas d'envoi.
-    const submitForm = () => {
-        toast.info("Fonctionnalité bientôt disponible", {
-            description:
-                "La réinitialisation par email n'est pas encore active. Contactez le support Tili pour réinitialiser votre mot de passe.",
-        });
-    };
+    const [isLoading, setIsLoading] = useState(false);
 
+    const submitForm = async (formData: FormData) => {
+        setIsLoading(true);
+        try {
+            const data = Object.fromEntries(formData.entries());
+            const res = await resetPasswordSendLink({
+                email: data.email as string,
+            });
+            toast.info("Email envoyé")
+        } catch (e: unknown) {
+            const message = e instanceof Error ? e.message : "Échec lors de l'envoi de l'email";
+            toast.error(message);
+        } finally {
+            setIsLoading(false);
+        }
+    };
     return (
         <div className="h-screen flex overflow-hidden">
             <div className="hidden lg:flex lg:w-1/2 xl:w-[55%] relative bg-brand-ink flex-col justify-between p-12 overflow-hidden">
@@ -96,7 +107,8 @@ export default function ForgotPasswordPage() {
                                         className="space-y-5"
                                         onSubmit={(e) => {
                                             e.preventDefault();
-                                            submitForm();
+                                            const formData = new FormData(e.currentTarget);
+                                            submitForm(formData);
                                         }}
                                     >
                                         <div>
@@ -117,9 +129,10 @@ export default function ForgotPasswordPage() {
 
                                         <button
                                             type="submit"
+                                            disabled={isLoading}
                                             className="w-full bg-brand-ink hover:bg-brand-ink-strong text-white py-3 px-6 rounded-xl font-semibold transition-all duration-200 flex items-center justify-center gap-2 text-sm mt-2 cursor-pointer"
                                         >
-                                            Envoyer le lien
+                                            {isLoading ? "Envoi en cours..." : "Envoyer le lien"}
                                             <ArrowRight size={16} />
                                         </button>
                                     </form>
