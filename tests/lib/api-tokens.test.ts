@@ -8,22 +8,22 @@ vi.mock("next/headers", () => ({
     cookies: vi.fn(async () => cookieStore),
 }));
 
-import { getAuthToken, getProfileToken } from "@/lib/api";
+import { getAccessToken, getProfileToken } from "@/lib/api";
 
 beforeEach(() => {
     vi.clearAllMocks();
 });
 
-describe("getAuthToken", () => {
+describe("getAccessToken", () => {
     it("returns the auth_token cookie value", async () => {
         cookieStore.get.mockReturnValue({ value: "jwt" });
-        await expect(getAuthToken()).resolves.toBe("jwt");
+        await expect(getAccessToken()).resolves.toBe("jwt");
         expect(cookieStore.get).toHaveBeenCalledWith("auth_token");
     });
 
     it("returns undefined when cookie absent", async () => {
         cookieStore.get.mockReturnValue(undefined);
-        await expect(getAuthToken()).resolves.toBeUndefined();
+        await expect(getAccessToken()).resolves.toBeUndefined();
     });
 });
 

@@ -2,23 +2,23 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("@/lib/api", () => ({
     apiFetch: vi.fn(),
-    getAuthToken: vi.fn(),
+    getAccesstoken: vi.fn(),
 }));
 
-import { apiFetch, getAuthToken } from "@/lib/api";
+import { apiFetch, getAccesstoken } from "@/lib/api";
 import { getShops } from "@/services/store.service";
 
 const mockApiFetch = vi.mocked(apiFetch);
-const mockGetAuthToken = vi.mocked(getAuthToken);
+const mockGetAccesstoken = vi.mocked(getAccesstoken);
 
 beforeEach(() => {
     vi.clearAllMocks();
-    mockGetAuthToken.mockResolvedValue("jwt");
+    mockGetAccesstoken.mockResolvedValue("jwt");
 });
 
 describe("getShops", () => {
     it("throws when token missing", async () => {
-        mockGetAuthToken.mockResolvedValue(undefined);
+        mockGetAccesstoken.mockResolvedValue(undefined);
         await expect(getShops()).rejects.toThrow("Session expirée");
         expect(mockApiFetch).not.toHaveBeenCalled();
     });
