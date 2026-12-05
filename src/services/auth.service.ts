@@ -19,7 +19,7 @@ export async function createAccount(data: { email: string; name: string; passwor
     await setAccessTokenCookie(jsonData.accessToken);
     await setRefreshTokenCookie(jsonData.refreshToken);
 
-    return jsonData;
+    return { success: true };
 }
 
 export async function loginAccount(data: { email: string; password: string }) {
@@ -36,7 +36,7 @@ export async function loginAccount(data: { email: string; password: string }) {
     await setAccessTokenCookie(jsonData.accessToken);
     await setRefreshTokenCookie(jsonData.refreshToken);
 
-    return jsonData;
+    return { success: true };
 }
 
 export async function logoutAccount() {
