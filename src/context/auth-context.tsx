@@ -14,7 +14,7 @@ type AuthContextType = {
   user: User | null;
   isLoggedIn: boolean;
   isLoading: boolean;
-  login: (userData: { account?: User }) => void;
+  login: () => void;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 };
@@ -59,12 +59,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const login = (userData: { account?: User }) => {
-    setIsLoggedIn(true);
-    if (userData.account) {
-        setUser(userData.account);
-    } else {
-        fetchUser();
+  const login = async () => {
+    setIsLoading(true);
+    try {
+      await fetchUser();
+    } finally {
+      setIsLoading(false);
     }
   };
 

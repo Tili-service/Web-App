@@ -30,11 +30,7 @@ export default function RegisterPage() {
                 name: data.name as string,
                 password: data.password as string,
             });
-            const res = await loginAccount({
-                email: data.email as string,
-                password: data.password as string,
-            });
-            login(res);
+            login();
             toast.success("Inscription réussie", { description: "Votre compte a été créé avec succès." });
             router.push("/admin");
         } catch (e: unknown) {

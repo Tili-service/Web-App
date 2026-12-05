@@ -20,11 +20,11 @@ export default function LoginPage() {
         setIsSubmitting(true);
         try {
             const data = Object.fromEntries(formData.entries());
-            const res = await loginAccount({
+            await loginAccount({
                 email: data.email as string,
                 password: data.password as string,
             });
-            login(res);
+            login();
             toast.success("Connexion réussie");
             router.push("/admin");
         } catch (e: unknown) {

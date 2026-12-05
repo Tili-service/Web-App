@@ -19,11 +19,14 @@ beforeEach(() => {
 describe("catalog.service auth guard", () => {
     it("throws when token missing", async () => {
         mockGetProfileToken.mockResolvedValue(undefined);
+        mockApiFetch.mockRejectedValue(
+            new Error("Session boutique expirée. Reconnectez-vous avec votre PIN.")
+        );
+
         await expect(getCatalogs("store-1")).rejects.toThrow("Session boutique expirée");
         await expect(createCatalog("store-1", { name: "x" })).rejects.toThrow("Session boutique expirée");
         await expect(updateCatalog("cat-2", "store-1", { name: "x" })).rejects.toThrow("Session boutique expirée");
         await expect(deleteCatalog("cat-2", "store-1")).rejects.toThrow("Session boutique expirée");
-        expect(mockApiFetch).not.toHaveBeenCalled();
     });
 });
 

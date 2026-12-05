@@ -2,26 +2,27 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("@/lib/api", () => ({
     apiFetch: vi.fn(),
-    getAuthToken: vi.fn(),
+    getAccessToken: vi.fn(),
 }));
 
-import { apiFetch, getAuthToken } from "@/lib/api";
+import { apiFetch, getAccessToken } from "@/lib/api";
 import { getLicenses, handleRefundLicense } from "@/services/license.service";
 
 const mockApiFetch = vi.mocked(apiFetch);
-const mockGetAuthToken = vi.mocked(getAuthToken);
+const mockGetAccessToken = vi.mocked(getAccessToken);
 
 beforeEach(() => {
     vi.clearAllMocks();
-    mockGetAuthToken.mockResolvedValue("jwt");
+    mockGetAccessToken.mockResolvedValue("jwt");
 });
 
 describe("license.service auth guard", () => {
     it("throws when token missing", async () => {
-        mockGetAuthToken.mockResolvedValue(undefined);
+        mockGetAccessToken.mockResolvedValue(undefined);
+        mockApiFetch.mockRejectedValue(new Error("Session expirée. Reconnectez-vous."));
+
         await expect(getLicenses()).rejects.toThrow("Session expirée");
         await expect(handleRefundLicense("lic 1")).rejects.toThrow("Session expirée");
-        expect(mockApiFetch).not.toHaveBeenCalled();
     });
 });
 

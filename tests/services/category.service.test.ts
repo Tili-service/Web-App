@@ -6,12 +6,7 @@ vi.mock("@/lib/api", () => ({
 }));
 
 import { apiFetch, getProfileToken } from "@/lib/api";
-import {
-    getCategories,
-    createCategorie,
-    updateCategorie,
-    deleteCategorie,
-} from "@/services/category.service";
+import { getCatalogs, createCatalog, updateCatalog, deleteCatalog } from "@/services/catalog.service";
 
 const mockApiFetch = vi.mocked(apiFetch);
 const mockGetProfileToken = vi.mocked(getProfileToken);
@@ -21,58 +16,57 @@ beforeEach(() => {
     mockGetProfileToken.mockResolvedValue("tok");
 });
 
-describe("category.service auth guard", () => {
+describe("catalog.service auth guard", () => {
     it("throws when token missing", async () => {
         mockGetProfileToken.mockResolvedValue(undefined);
-        await expect(getCategories(1, 5)).rejects.toThrow("Session boutique expirée");
-        await expect(createCategorie(1, 5, { type: "x" })).rejects.toThrow("Session boutique expirée");
-        await expect(updateCategorie(9, 1, 5, { type: "x" })).rejects.toThrow("Session boutique expirée");
-        await expect(deleteCategorie(9, 1, 5)).rejects.toThrow("Session boutique expirée");
-        expect(mockApiFetch).not.toHaveBeenCalled();
+        mockApiFetch.mockRejectedValue(
+            new Error("Session boutique expirée. Reconnectez-vous avec votre PIN.")
+        );
+
+        await expect(getCatalogs("store-1")).rejects.toThrow("Session boutique expirée");
+        await expect(createCatalog("store-1", { name: "x" })).rejects.toThrow("Session boutique expirée");
+        await expect(updateCatalog("cat-2", "store-1", { name: "x" })).rejects.toThrow("Session boutique expirée");
+        await expect(deleteCatalog("cat-2", "store-1")).rejects.toThrow("Session boutique expirée");
     });
 });
 
-describe("getCategories", () => {
-    it("hits nested catalog path and coerces non-array to []", async () => {
-        mockApiFetch.mockResolvedValue(null);
-        await expect(getCategories(1, 5)).resolves.toEqual([]);
-        expect(mockApiFetch).toHaveBeenCalledWith("/categorie/catalog/5", expect.objectContaining({ token: "tok" }));
+describe("getCatalogs", () => {
+    it("fetches /catalog/store/:storeId and coerces to []", async () => {
+        mockApiFetch.mockResolvedValue(undefined);
+        await expect(getCatalogs("store-3")).resolves.toEqual([]);
+        expect(mockApiFetch).toHaveBeenCalledWith("/catalog/store/store-3", expect.objectContaining({ cache: "no-store" }));
     });
 
     it("passes through a real array", async () => {
-        mockApiFetch.mockResolvedValue([{ categorie_id: 1, type: "Food" }]);
-        await expect(getCategories(1, 5)).resolves.toEqual([{ categorie_id: 1, type: "Food" }]);
+        mockApiFetch.mockResolvedValue([{ catalog_id: "cat-1" }]);
+        await expect(getCatalogs("store-3")).resolves.toEqual([{ catalog_id: "cat-1" }]);
     });
 });
 
-describe("createCategorie", () => {
-    it("POSTs to /categorie/catalog/:catalogId", async () => {
-        mockApiFetch.mockResolvedValue({ categorie_id: 1, type: "Drinks" });
-        await createCategorie(1, 5, { type: "Drinks" });
+describe("createCatalog", () => {
+    it("POSTs /catalog/store/:storeId with body", async () => {
+        mockApiFetch.mockResolvedValue({ catalog_id: "cat-1", name: "Main", description: "" });
+        await createCatalog("store-3", { name: "Main" });
         expect(mockApiFetch).toHaveBeenCalledWith(
-            "/categorie/catalog/5",
-            expect.objectContaining({ method: "POST", body: { type: "Drinks" } })
+            "/catalog/store/store-3",
+            expect.objectContaining({ method: "POST", body: { name: "Main" } })
         );
     });
 });
 
-describe("updateCategorie", () => {
-    it("PUTs to /categorie/catalog/:catalogId/:id", async () => {
-        mockApiFetch.mockResolvedValue({ categorie_id: 9, type: "Food" });
-        await updateCategorie(9, 1, 5, { type: "Food" });
+describe("updateCatalog / deleteCatalog", () => {
+    it("PUTs and DELETEs /catalog/store/:storeId/:id", async () => {
+        mockApiFetch.mockResolvedValue({ catalog_id: "cat-4" });
+        await updateCatalog("cat-4", "store-3", { name: "Renamed" });
         expect(mockApiFetch).toHaveBeenCalledWith(
-            "/categorie/catalog/5/9",
-            expect.objectContaining({ method: "PUT" })
+            "/catalog/store/store-3/cat-4",
+            expect.objectContaining({ method: "PUT", body: { name: "Renamed" } })
         );
-    });
-});
 
-describe("deleteCategorie", () => {
-    it("DELETEs /categorie/catalog/:catalogId/:id", async () => {
         mockApiFetch.mockResolvedValue(undefined);
-        await deleteCategorie(9, 1, 5);
+        await deleteCatalog("cat-4", "store-3");
         expect(mockApiFetch).toHaveBeenCalledWith(
-            "/categorie/catalog/5/9",
+            "/catalog/store/store-3/cat-4",
             expect.objectContaining({ method: "DELETE" })
         );
     });

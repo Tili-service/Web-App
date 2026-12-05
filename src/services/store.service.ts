@@ -1,33 +1,32 @@
 "use server";
 
-import { apiFetch, getAuthToken } from "@/lib/api";
+import { apiFetch, getAccessToken } from "@/lib/api";
 import type { Shop } from "@/lib/types";
 import { createShopSchema, shopSchema, type CreateShopInput, type ShopFormInput } from "@/lib/validation";
 
 export async function getShops(): Promise<Shop[]> {
-    const token = await getAuthToken();
-    if (!token) {
-        throw new Error("Session expirée. Reconnectez-vous.");
-    }
+    const token = await getAccessToken();
 
-    const data = await apiFetch<Shop[]>("/store/me", { token, errorMessage: "Impossible de récupérer les boutiques" });
+    const data = await apiFetch<Shop[]>("/store/me", {
+        token,
+        tokenType: "access",
+        errorMessage: "Impossible de récupérer les boutiques"
+    });
     return Array.isArray(data) ? data : [];
 }
 
 export async function getShop(storeId: string): Promise<Shop> {
-    const token = await getAuthToken();
-    if (!token) {
-        throw new Error("Session expirée. Reconnectez-vous.");
-    }
+    const token = await getAccessToken();
 
-    return apiFetch<Shop>(`/store/${storeId}`, { token, errorMessage: "Impossible de récupérer la boutique" });
+    return apiFetch<Shop>(`/store/${storeId}`, {
+        token,
+        tokenType: "access",
+        errorMessage: "Impossible de récupérer la boutique"
+    });
 }
 
 export async function createShop(data: CreateShopInput): Promise<Shop> {
-    const token = await getAuthToken();
-    if (!token) {
-        throw new Error("Session expirée. Reconnectez-vous.");
-    }
+    const token = await getAccessToken();
 
     const parsed = createShopSchema.safeParse(data);
     if (!parsed.success) {
@@ -37,6 +36,7 @@ export async function createShop(data: CreateShopInput): Promise<Shop> {
     const res = await apiFetch<{ store: Shop }>("/store", {
         method: "POST",
         token,
+        tokenType: "access",
         body: parsed.data,
         errorMessage: "Impossible de créer la boutique",
     });
@@ -44,10 +44,7 @@ export async function createShop(data: CreateShopInput): Promise<Shop> {
 }
 
 export async function updateShop(storeId: string, data: ShopFormInput): Promise<Shop> {
-    const token = await getAuthToken();
-    if (!token) {
-        throw new Error("Session expirée. Reconnectez-vous.");
-    }
+    const token = await getAccessToken();
 
     const parsed = shopSchema.safeParse(data);
     if (!parsed.success) {
@@ -57,6 +54,7 @@ export async function updateShop(storeId: string, data: ShopFormInput): Promise<
     return apiFetch<Shop>(`/store/${storeId}`, {
         method: "PUT",
         token,
+        tokenType: "access",
         body: parsed.data,
         errorMessage: "Impossible de modifier la boutique",
     });
