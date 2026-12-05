@@ -5,7 +5,7 @@ export const REFRESH_TOKEN_COOKIE = "refresh_token";
 export const profileCookieName = (storeId: number | string) => `profile_token_${storeId}`;
 
 export const ACCOUNT_TOKEN_TTL = 60 * 60 * 24;
-export const REFRESH_TOKEN_TTL = 60 * Number(process.env.TTL_REFRESH_TOKEN || 15);
+export const REFRESH_TOKEN_TTL = 60 * Number(process.env.TTL_REFRESH_TOKEN || 21_600);
 const PROFILE_TOKEN_TTL = 60 * 60 * 12;
 
 export function getJwtMaxAge(token: string, fallbackSeconds: number): number {
