@@ -17,7 +17,9 @@ type ApiFetchOptions = {
   body?: unknown;
   errorMessage?: string;
   cache?: RequestCache;
-  tokenType?: TokenType; // "access" par défaut, "profile" sans refresh, "none" pour public
+  redirect?: RequestRedirect;
+  rawResponse?: boolean;
+  tokenType?: TokenType;
   retryOnUnauthorized?: boolean;
   _isRetry?: boolean;
 };
@@ -73,6 +75,8 @@ export async function apiFetch<T>(path: string, opts: ApiFetchOptions = {}): Pro
     errorMessage = "Request failed",
     cache,
     tokenType = "access",
+    redirect = "follow",
+    rawResponse = false,
     retryOnUnauthorized = true,
     _isRetry = false,
   } = opts;
@@ -102,9 +106,9 @@ export async function apiFetch<T>(path: string, opts: ApiFetchOptions = {}): Pro
     headers,
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     ...(cache ? { cache } : {}),
+    ...(redirect ? { redirect } : {}),
   });
 
-  // Refresh uniquement pour les tokens de type "access"
   if (
     tokenType === "access" &&
     res.status === 401 &&
@@ -120,6 +124,10 @@ export async function apiFetch<T>(path: string, opts: ApiFetchOptions = {}): Pro
         _isRetry: true,
       });
     }
+  }
+
+  if (rawResponse) {
+    return res as unknown as T;
   }
 
   if (!res.ok) {
