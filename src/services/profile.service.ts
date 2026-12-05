@@ -5,12 +5,10 @@ import type { Profile, ProfileWithPin } from "@/lib/types";
 
 export async function getProfiles(storeId: string): Promise<Profile[]> {
     const token = await getProfileToken(storeId);
-    if (!token) {
-        throw new Error("Session boutique expirée. Reconnectez-vous avec votre PIN.");
-    }
 
     return apiFetch<Profile[]>(`/profile/allProfilesByStoreId/${storeId}`, {
         token,
+        tokenType: "profile",
         errorMessage: "Impossible de récupérer les profils",
     });
 }
@@ -20,14 +18,12 @@ export async function createProfile(
     data: { name: string; level_access: number }
 ): Promise<ProfileWithPin> {
     const token = await getProfileToken(storeId);
-    if (!token) {
-        throw new Error("Session boutique expirée. Reconnectez-vous avec votre PIN.");
-    }
 
     return apiFetch<ProfileWithPin>("/profile", {
-        method: "POST",
         token,
+        tokenType: "profile",
         body: data,
+        method: "POST",
         errorMessage: "Impossible de créer le profil",
     });
 }
@@ -38,13 +34,11 @@ export async function updateProfile(
     data: { name?: string; pin?: string; level_access?: number; is_active?: boolean }
 ): Promise<Profile> {
     const token = await getProfileToken(storeId);
-    if (!token) {
-        throw new Error("Session boutique expirée. Reconnectez-vous avec votre PIN.");
-    }
 
     return apiFetch<Profile>(`/profile/updateProfile/${profileId}/${storeId}`, {
-        method: "PUT",
         token,
+        tokenType: "profile",
+        method: "PUT",
         body: data,
         errorMessage: "Impossible de modifier le profil",
     });
@@ -52,13 +46,11 @@ export async function updateProfile(
 
 export async function deleteProfile(profileId: string, storeId: string): Promise<void> {
     const token = await getProfileToken(storeId);
-    if (!token) {
-        throw new Error("Session boutique expirée. Reconnectez-vous avec votre PIN.");
-    }
 
     await apiFetch<void>(`/profile/${profileId}`, {
-        method: "DELETE",
         token,
+        tokenType: "profile",        
+        method: "DELETE",
         errorMessage: "Impossible de supprimer le profil",
     });
 }

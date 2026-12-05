@@ -5,12 +5,10 @@ import type { Categorie } from "@/lib/types";
 
 export async function getCategories(storeId: string, catalogId: string): Promise<Categorie[]> {
     const token = await getProfileToken(storeId);
-    if (!token) {
-        throw new Error("Session boutique expirée. Reconnectez-vous avec votre PIN.");
-    }
 
     const data = await apiFetch<Categorie[]>(`/categorie/catalog/${catalogId}`, {
         token,
+        tokenType: "profile",
         cache: "no-store",
         errorMessage: "Impossible de récupérer les catégories",
     });
@@ -23,13 +21,11 @@ export async function createCategorie(
     data: { type: string }
 ): Promise<Categorie> {
     const token = await getProfileToken(storeId);
-    if (!token) {
-        throw new Error("Session boutique expirée. Reconnectez-vous avec votre PIN.");
-    }
 
     return apiFetch<Categorie>(`/categorie/catalog/${catalogId}`, {
-        method: "POST",
         token,
+        tokenType: "profile",
+        method: "POST",
         body: data,
         errorMessage: "Impossible de créer la catégorie",
     });
@@ -42,13 +38,12 @@ export async function updateCategorie(
     data: { type: string }
 ): Promise<Categorie> {
     const token = await getProfileToken(storeId);
-    if (!token) {
-        throw new Error("Session boutique expirée. Reconnectez-vous avec votre PIN.");
-    }
+
 
     return apiFetch<Categorie>(`/categorie/catalog/${catalogId}/${categorieId}`, {
-        method: "PUT",
         token,
+        tokenType: "profile",
+        method: "PUT",
         body: data,
         errorMessage: "Impossible de modifier la catégorie",
     });
@@ -60,13 +55,11 @@ export async function deleteCategorie(
     catalogId: string
 ): Promise<void> {
     const token = await getProfileToken(storeId);
-    if (!token) {
-        throw new Error("Session boutique expirée. Reconnectez-vous avec votre PIN.");
-    }
 
     await apiFetch<void>(`/categorie/catalog/${catalogId}/${categorieId}`, {
-        method: "DELETE",
         token,
+        tokenType: "profile",        
+        method: "DELETE",
         errorMessage: "Impossible de supprimer la catégorie",
     });
 }
