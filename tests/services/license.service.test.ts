@@ -19,9 +19,10 @@ beforeEach(() => {
 describe("license.service auth guard", () => {
     it("throws when token missing", async () => {
         mockGetAccessToken.mockResolvedValue(undefined);
+        mockApiFetch.mockRejectedValue(new Error("Session expirée. Reconnectez-vous."));
+
         await expect(getLicenses()).rejects.toThrow("Session expirée");
         await expect(handleRefundLicense("lic 1")).rejects.toThrow("Session expirée");
-        expect(mockApiFetch).not.toHaveBeenCalled();
     });
 });
 

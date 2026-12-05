@@ -15,10 +15,10 @@ beforeEach(() => {
 });
 
 describe("getAccessToken", () => {
-    it("returns the auth_token cookie value", async () => {
+    it("returns the accessToken cookie value", async () => {
         cookieStore.get.mockReturnValue({ value: "jwt" });
         await expect(getAccessToken()).resolves.toBe("jwt");
-        expect(cookieStore.get).toHaveBeenCalledWith("auth_token");
+        expect(cookieStore.get).toHaveBeenCalledWith("access_token");
     });
 
     it("returns undefined when cookie absent", async () => {
