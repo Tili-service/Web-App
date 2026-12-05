@@ -74,7 +74,7 @@ describe("loginAccount", () => {
         expect(cookieStore.set).toHaveBeenCalledWith(
             "refresh_token",
             "refresh-jwt",
-            expect.objectContaining({ httpOnly: true, maxAge: 900, path: "/" })
+            expect.objectContaining({ httpOnly: true, maxAge: 60 * 60 * 24 * 15, path: "/" })
         );
     });
 
