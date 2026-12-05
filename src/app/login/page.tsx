@@ -24,7 +24,7 @@ export default function LoginPage() {
                 email: data.email as string,
                 password: data.password as string,
             });
-            login(res);
+            login();
             toast.success("Connexion réussie");
             router.push("/admin");
         } catch (e: unknown) {

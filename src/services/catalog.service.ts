@@ -5,12 +5,10 @@ import type { Catalog } from "@/lib/types";
 
 export async function getCatalogs(storeId: string): Promise<Catalog[]> {
     const token = await getProfileToken(storeId);
-    if (!token) {
-        throw new Error("Session boutique expirée. Reconnectez-vous avec votre PIN.");
-    }
 
     const data = await apiFetch<Catalog[]>(`/catalog/store/${storeId}`, {
         token,
+        tokenType: "profile",
         cache: "no-store",
         errorMessage: "Impossible de récupérer les catalogues",
     });
@@ -22,13 +20,11 @@ export async function createCatalog(
     data: { name: string; description?: string }
 ): Promise<Catalog> {
     const token = await getProfileToken(storeId);
-    if (!token) {
-        throw new Error("Session boutique expirée. Reconnectez-vous avec votre PIN.");
-    }
 
     return apiFetch<Catalog>(`/catalog/store/${storeId}`, {
-        method: "POST",
         token,
+        tokenType: "profile",
+        method: "POST",
         body: data,
         errorMessage: "Impossible de créer le catalogue",
     });
@@ -40,13 +36,11 @@ export async function updateCatalog(
     data: { name?: string; description?: string }
 ): Promise<Catalog> {
     const token = await getProfileToken(storeId);
-    if (!token) {
-        throw new Error("Session boutique expirée. Reconnectez-vous avec votre PIN.");
-    }
 
     return apiFetch<Catalog>(`/catalog/store/${storeId}/${catalogId}`, {
-        method: "PUT",
         token,
+        tokenType: "profile",
+        method: "PUT",
         body: data,
         errorMessage: "Impossible de modifier le catalogue",
     });
@@ -54,13 +48,11 @@ export async function updateCatalog(
 
 export async function deleteCatalog(catalogId: string, storeId: string): Promise<void> {
     const token = await getProfileToken(storeId);
-    if (!token) {
-        throw new Error("Session boutique expirée. Reconnectez-vous avec votre PIN.");
-    }
 
     await apiFetch<void>(`/catalog/store/${storeId}/${catalogId}`, {
-        method: "DELETE",
         token,
+        tokenType: "profile",
+        method: "DELETE",
         errorMessage: "Impossible de supprimer le catalogue",
     });
 }
