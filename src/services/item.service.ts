@@ -6,12 +6,10 @@ import type { Item } from "@/lib/types";
 
 export async function getItems(storeId: string): Promise<Item[]> {
     const token = await getProfileToken(storeId);
-    if (!token) {
-        throw new Error("Session boutique expirée. Reconnectez-vous avec votre PIN.");
-    }
 
     const data = await apiFetch<Item[]>("/item", {
         token,
+        tokenType: "profile",
         cache: "no-store",
         errorMessage: "Impossible de récupérer les articles",
     });
@@ -30,8 +28,9 @@ export async function createItem(
     const tax_amount = round2(data.price * data.tax);
 
     return apiFetch<Item>("/item", {
-        method: "POST",
         token,
+        tokenType: "profile",
+        method: "POST",
         body: { ...data, tax_amount },
         errorMessage: "Impossible de créer l'article",
     });
@@ -43,9 +42,6 @@ export async function updateItem(
     data: { name?: string; price?: number; tax?: number; categorie_id?: string }
 ): Promise<Item> {
     const token = await getProfileToken(storeId);
-    if (!token) {
-        throw new Error("Session boutique expirée. Reconnectez-vous avec votre PIN.");
-    }
 
     const body =
         data.price !== undefined && data.tax !== undefined
@@ -53,22 +49,21 @@ export async function updateItem(
             : data;
 
     return apiFetch<Item>(`/item/${itemId}`, {
-        method: "PUT",
         token,
+        tokenType: "profile",
         body,
+        method: "PUT",
         errorMessage: "Impossible de modifier l'article",
     });
 }
 
 export async function deleteItem(itemId: string, storeId: string): Promise<void> {
     const token = await getProfileToken(storeId);
-    if (!token) {
-        throw new Error("Session boutique expirée. Reconnectez-vous avec votre PIN.");
-    }
 
     await apiFetch<void>(`/item/${itemId}`, {
-        method: "DELETE",
         token,
+        tokenType: "profile",
+        method: "DELETE",
         errorMessage: "Impossible de supprimer l'article",
     });
 }

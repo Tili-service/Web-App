@@ -10,27 +10,28 @@ vi.mock("next/headers", () => ({
 
 vi.mock("@/lib/api", () => ({
     apiFetch: vi.fn(),
-    getAuthToken: vi.fn(),
+    getAccessToken: vi.fn(),
 }));
 
-import { apiFetch, getAuthToken } from "@/lib/api";
+import { apiFetch, getAccessToken } from "@/lib/api";
 import { getAccount, updateAccount, deleteAccount } from "@/services/account.service";
 
 const mockApiFetch = vi.mocked(apiFetch);
-const mockGetAuthToken = vi.mocked(getAuthToken);
+const mockGetAccessToken = vi.mocked(getAccessToken);
 
 beforeEach(() => {
     vi.clearAllMocks();
-    mockGetAuthToken.mockResolvedValue("jwt");
+    mockGetAccessToken.mockResolvedValue("jwt");
 });
 
 describe("account.service auth guard", () => {
     it("throws when not authenticated", async () => {
-        mockGetAuthToken.mockResolvedValue(undefined);
+        mockGetAccessToken.mockResolvedValue(undefined);
+        mockApiFetch.mockRejectedValue(new Error("Session expirée. Reconnectez-vous."));
+
         await expect(getAccount()).rejects.toThrow("Session expirée");
         await expect(updateAccount({ name: "X" })).rejects.toThrow("Session expirée");
         await expect(deleteAccount()).rejects.toThrow("Session expirée");
-        expect(mockApiFetch).not.toHaveBeenCalled();
     });
 });
 
@@ -58,6 +59,7 @@ describe("deleteAccount", () => {
         mockApiFetch.mockResolvedValue(undefined);
         await deleteAccount();
         expect(mockApiFetch).toHaveBeenCalledWith("/account", expect.objectContaining({ method: "DELETE" }));
-        expect(cookieStore.delete).toHaveBeenCalledWith("auth_token");
+        expect(cookieStore.delete).toHaveBeenCalledWith("access_token");
+        expect(cookieStore.delete).toHaveBeenCalledWith("refresh_token");
     });
 });

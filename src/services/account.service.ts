@@ -1,25 +1,22 @@
 "use server";
 
-import { apiFetch, getAuthToken } from "@/lib/api";
-import { clearAuthCookie } from "@/lib/cookies";
+import { apiFetch, getAccessToken } from "@/lib/api";
+import { clearAccessTokenCookie, clearRefreshTokenCookie } from "@/lib/cookies";
 import type { Account } from "@/lib/types";
 
 export async function getAccount(): Promise<Account> {
-    const token = await getAuthToken();
-    if (!token) {
-        throw new Error("Session expirée. Reconnectez-vous.");
-    }
-
-    return apiFetch<Account>("/account", { token, errorMessage: "Impossible de récupérer le compte" });
+    const token = await getAccessToken();
+    return apiFetch<Account>("/account", { 
+        tokenType: "access",
+        token, 
+        errorMessage: "Impossible de récupérer le compte"
+    });
 }
 
-export async function updateAccount(data: { name?: string; email?: string; password?: string }): Promise<Account> {
-    const token = await getAuthToken();
-    if (!token) {
-        throw new Error("Session expirée. Reconnectez-vous.");
-    }
-
+export async function updateAccount(data: { name?: string; email?: string; }): Promise<Account> {
+    const token = await getAccessToken();
     return apiFetch<Account>("/account", {
+        tokenType: "access",
         method: "PUT",
         token,
         body: data,
@@ -28,16 +25,14 @@ export async function updateAccount(data: { name?: string; email?: string; passw
 }
 
 export async function deleteAccount(): Promise<void> {
-    const token = await getAuthToken();
-    if (!token) {
-        throw new Error("Session expirée. Reconnectez-vous.");
-    }
-
+    const token = await getAccessToken();
     await apiFetch<void>("/account", {
+        tokenType: "access",
         method: "DELETE",
         token,
         errorMessage: "Impossible de supprimer le compte",
     });
 
-    await clearAuthCookie();
+    await clearAccessTokenCookie();
+    await clearRefreshTokenCookie();
 }

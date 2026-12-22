@@ -1,37 +1,37 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAuthToken } from "@/lib/cookies";
+import { getAccessToken } from "@/lib/cookies";
+import { apiFetch } from "@/lib/api";
+
+const VALID_OFFERS = ["mensuel", "semestriel", "annuel"] as const;
+
+type PaymentSessionResponse = {
+    url?: string;
+    error?: string;
+};
 
 export async function POST(request: NextRequest) {
     try {
         const formData = await request.formData();
         const offerEntry = formData.get("offer");
-        const token = await getAuthToken();
 
-        const VALID_OFFERS = ["mensuel", "semestriel", "annuel"];
-        if (!offerEntry || typeof offerEntry !== "string" || !VALID_OFFERS.includes(offerEntry)) {
+        if (!offerEntry || typeof offerEntry !== "string" || !VALID_OFFERS.includes(offerEntry as (typeof VALID_OFFERS)[number])) {
             throw new Error("Missing or invalid offer parameter");
         }
 
-        if (!token) {
-            throw new Error("Unauthorized: missing auth token");
-        }
+        const token = await getAccessToken();
 
-        const offer = offerEntry as string;
-        const response = await fetch(`${process.env.BACKEND_GO}/licences/payment`, {
+        const session = await apiFetch<PaymentSessionResponse>("/licences/payment", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`,
-            },
-            body: JSON.stringify({ offer}),
+            token,
+            body: { offer: offerEntry },
+            tokenType: "access",
+            errorMessage: "Failed to create payment session",
         });
-        if (!response.ok) {
-            throw new Error("Failed to create payment session");
-        }
-        const session = await response.json();
-        if (!session || !session.url) {
+
+        if (!session?.url) {
             throw new Error(session?.error || "Invalid session data received from server");
         }
+
         return NextResponse.redirect(session.url, 303);
     } catch (error) {
         console.error("Erreur Stripe :", error);
